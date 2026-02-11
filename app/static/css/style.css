@@ -1,0 +1,247 @@
+/* app/static/css/style.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: #333;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 3rem;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    width: 450px;
+    max-width: 90%;
+    transition: transform 0.3s ease;
+}
+
+h1 {
+    margin-top: 0;
+    color: #2d3748;
+}
+
+/* app/static/css/style.css */
+
+/* ... (keep your existing body and container styles) ... */
+
+/* --- FIX STARTS HERE --- */
+
+.file-drop-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    /* Remove max-width so it fills the container properly */
+    box-sizing: border-box;
+    padding: 30px;
+    border: 2px dashed #cbd5e0;
+    border-radius: 10px;
+    transition: 0.2s;
+    background-color: #f7fafc;
+    margin-bottom: 20px;
+    cursor: pointer;
+    text-align: center;
+    min-height: 80px;
+    /* Force a minimum height so it doesn't look squashed */
+}
+
+.file-drop-area:hover {
+    border-color: #667eea;
+    background-color: #ebf4ff;
+}
+
+.file-msg {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #718096;
+    pointer-events: none;
+    /* Allows clicks to pass through to the input */
+}
+
+input[type=file] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    opacity: 0;
+    /* Make it invisible */
+    cursor: pointer;
+    z-index: 10;
+    /* Ensure it sits on top of the text */
+}
+
+/* --- FIX ENDS HERE --- */
+
+/* ... (keep your existing button styles) ... */
+/* Buttons */
+.btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: white;
+    margin-bottom: 10px;
+    text-decoration: none;
+}
+
+.compress {
+    background: #48bb78;
+    box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+}
+
+.compress:hover {
+    background: #38a169;
+    transform: translateY(-2px);
+}
+
+.decompress {
+    background: #4299e1;
+    box-shadow: 0 4px 15px rgba(66, 153, 225, 0.3);
+}
+
+.decompress:hover {
+    background: #3182ce;
+    transform: translateY(-2px);
+}
+
+.download-btn {
+    background: #667eea;
+    display: inline-block;
+    box-sizing: border-box;
+}
+
+/* Result Page Specifics */
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    background: #c6f6d5;
+    color: #2f855a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 15px;
+}
+
+.stats-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    background: #f7fafc;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-card .label {
+    font-size: 0.8rem;
+    color: #718096;
+}
+
+.stat-card .value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-card.highlight .value {
+    color: #48bb78;
+}
+
+.difference-badge {
+    background: #ebf8ff;
+    color: #3182ce;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    display: inline-block;
+    margin-bottom: 25px;
+    font-weight: 500;
+}
+
+.text-link {
+    color: #718096;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.text-link:hover {
+    text-decoration: underline;
+}
+
+/* Loader Overlay */
+.loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    display: none;
+    /* Hidden by default */
+}
+
+.spinner {
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #667eea;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* app/static/css/style.css */
+
+.btn-secondary {
+    background: #a0aec0;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.btn-secondary:hover {
+    background: #718096;
+}
+
+#tree-container {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+}

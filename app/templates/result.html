@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Processing Complete</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</head>
+
+<body>
+    <div class="container result-container">
+        <div class="icon-circle">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h1>{{ action }} Complete!</h1>
+        <p class="filename">{{ filename }} is ready.</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="label">Original Size</span>
+                <span class="value">{{ original_size }}</span>
+            </div>
+            <div class="stat-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="stat-card highlight">
+                <span class="label">Final Size</span>
+                <span class="value">{{ final_size }}</span>
+            </div>
+        </div>
+        <div class="difference-badge">{{ difference }}</div>
+
+        {% if tree_graph %}
+        <div class="tree-section">
+            <button onclick="toggleTree()" class="btn btn-secondary">
+                <i class="fas fa-project-diagram"></i> View Huffman Tree
+            </button>
+
+            <div id="tree-container" style="display:none; margin-top:20px; overflow-x:auto;">
+                <div class="mermaid">
+                    {{ tree_graph | safe }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="actions">
+            <a href="{{ url_for('download_file', filename=filename) }}" class="btn download-btn">
+                <i class="fas fa-download"></i> Download File
+            </a>
+            <a href="{{ url_for('index') }}" class="text-link">Process Another File</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleTree() {
+            var x = document.getElementById("tree-container");
+            if (x.style.display === "none") {
+                x.style.display = "block";
+            } else {
+                x.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>
