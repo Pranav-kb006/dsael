@@ -80,6 +80,15 @@ class HashMap:
                 return v
         return None
 
+    def remove(self, key):
+        index = self._hash(key)
+        chain = self.buckets[index]
+        for i, (k, v) in enumerate(chain):
+            if k == key:
+                del chain[i]
+                self.size -= 1
+                return
+
     def items(self):
         all_items = []
         for chain in self.buckets:
@@ -93,3 +102,80 @@ class HashMap:
         for k, v in self.items():
             result[k] = v
         return result
+
+
+# --- NEW: Doubly Linked List for LRU Cache ---
+class Node:
+    def __init__(self, key, val):
+        self.key = key
+        self.val = val
+        self.prev = None
+        self.next = None
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = Node(None, None) # Sentinel nodes
+        self.tail = Node(None, None)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+        self.size = 0
+
+    def add_to_front(self, node):
+        node.next = self.head.next
+        node.prev = self.head
+        self.head.next.prev = node
+        self.head.next = node
+        self.size += 1
+
+    def remove_node(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+        self.size -= 1
+
+    def remove_last(self):
+        if self.size == 0:
+            return None
+        last_node = self.tail.prev
+        self.remove_node(last_node)
+        return last_node
+
+# --- NEW: LRU Cache Implementation ---
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        # REFATOR: Use custom HashMap instead of built-in dict
+        self.map = HashMap() 
+        self.dll = DoublyLinkedList()
+
+    def get(self, key):
+        node = self.map.get(key)
+        if node is not None:
+            self.dll.remove_node(node)
+            self.dll.add_to_front(node)
+            return node.val
+        return None
+
+    def put(self, key, value):
+        node = self.map.get(key)
+        if node is not None:
+            self.dll.remove_node(node)
+            self.dll.add_to_front(node)
+            node.val = value
+        else:
+            new_node = Node(key, value)
+            self.map.put(key, new_node)
+            self.dll.add_to_front(new_node)
+            if self.dll.size > self.capacity:
+                removed_node = self.dll.remove_last()
+                if removed_node:
+                    if self.map.get(removed_node.key) is not None:
+                        self.map.remove(removed_node.key)
+
+    def get_recent_items(self):
+        """Returns a list of values (filenames) from most recent to least."""
+        items = []
+        current = self.dll.head.next
+        while current != self.dll.tail:
+            items.append(current.val)
+            current = current.next
+        return items

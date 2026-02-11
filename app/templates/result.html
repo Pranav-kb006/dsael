@@ -22,6 +22,50 @@
         <h1>{{ action }} Complete!</h1>
         <p class="filename">{{ filename }} is ready.</p>
 
+        {% if comparison_data %}
+        <!-- NEW: Comparison Table -->
+        <div class="comparison-section" style="margin-top: 20px;">
+            <table style="width: 100%; text-align: center; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f7fafc;">
+                        <th style="padding: 10px; border: 1px solid #e2e8f0;">Metric</th>
+                        <th style="padding: 10px; border: 1px solid #e2e8f0;">Huffman (Tree)</th>
+                        <th style="padding: 10px; border: 1px solid #e2e8f0;">LZW (Dictionary)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0; font-weight: bold;">Final Size</td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">
+                            {{ comparison_data.huffman.size }}
+                            <br>
+                            <a href="{{ url_for('download_file', filename=comparison_data.huffman.filename) }}"
+                                style="font-size: 0.8rem; color: #2b6cb0; text-decoration: none;">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">
+                            {{ comparison_data.lzw.size }}
+                            <br>
+                            <a href="{{ url_for('download_file', filename=comparison_data.lzw.filename) }}"
+                                style="font-size: 0.8rem; color: #6b46c1; text-decoration: none;">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0; font-weight: bold;">Time Taken</td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">{{ comparison_data.huffman.time }}</td>
+                        <td style="padding: 10px; border: 1px solid #e2e8f0;">{{ comparison_data.lzw.time }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 15px; font-weight: bold; color: #2b6cb0;">
+                {{ difference }}
+            </div>
+        </div>
+        {% else %}
+        <!-- Original Single Result View -->
         <div class="stats-grid">
             <div class="stat-card">
                 <span class="label">Original Size</span>
@@ -55,6 +99,14 @@
             </a>
             <a href="{{ url_for('index') }}" class="text-link">Process Another File</a>
         </div>
+        {% endif %}
+
+        {% if comparison_data %}
+        <div class="actions" style="margin-top: 20px;">
+            <a href="{{ url_for('index') }}" class="text-link">Back to Home</a>
+        </div>
+        {% endif %}
+
     </div>
 
     <script>
