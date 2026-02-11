@@ -14,23 +14,43 @@ class LZWCompressor:
     def compress(self, uncompressed):
         """
         Compress a string to a list of output symbols.
+        Converts to UTF-8 bytes first to handle Unicode.
         """
-        w = ""
+        # Convert string to bytes to handle Unicode
+        if isinstance(uncompressed, str):
+            uncompressed_bytes = uncompressed.encode('utf-8')
+        else:
+            uncompressed_bytes = uncompressed
+        
+        w = b""
         result = []
-        for c in uncompressed:
+        
+        for byte_val in uncompressed_bytes:
+            # Work with single-byte strings
+            c = bytes([byte_val])
             wc = w + c
-            if self.dictionary.get(wc) is not None:
+            
+            # Check if wc is in dictionary (convert to str for key lookup)
+            if self.dictionary.get(wc.decode('latin-1')) is not None:
                 w = wc
             else:
-                result.append(self.dictionary.get(w))
-                # Add wc to the dictionary.
-                self.dictionary.put(wc, self.dictionary_size)
+                # Output code for w
+                if w:
+                    code = self.dictionary.get(w.decode('latin-1'))
+                    if code is None:
+                        raise ValueError(f"Unexpected: '{w}' not in dict")
+                    result.append(code)
+                # Add wc to the dictionary
+                self.dictionary.put(wc.decode('latin-1'), self.dictionary_size)
                 self.dictionary_size += 1
                 w = c
  
-        # Output the code for w.
+        # Output the code for w
         if w:
-            result.append(self.dictionary.get(w))
+            code = self.dictionary.get(w.decode('latin-1'))
+            if code is None:
+                raise ValueError(f"Final: '{w}' not in dict")
+            result.append(code)
         
         return result
 
@@ -51,32 +71,39 @@ class LZWDecompressor:
 
     def decompress(self, compressed):
         """
-        Decompress a list of output ks to a string.
+        Decompress a list of output codes to a string.
+        Returns UTF-8 decoded string to handle Unicode.
         """
-        from io import StringIO
-        result = StringIO()
+        result_bytes = bytearray()
         
-        w = chr(compressed.pop(0))
-        result.write(w)
+        # Get first code
+        k = compressed.pop(0)
+        entry = self.dictionary.get(k)
+        if entry is None:
+            raise ValueError(f'Bad compressed k: {k}')
+        
+        w = entry
+        result_bytes.extend(w.encode('latin-1'))
         
         for k in compressed:
             entry = self.dictionary.get(k)
             if entry is not None:
-                pass # Found
+                pass  # Found
             elif k == self.dictionary_size:
                 entry = w + w[0]
             else:
-                raise ValueError('Bad compressed k: %s' % k)
+                raise ValueError(f'Bad compressed k: {k}')
             
-            result.write(entry)
+            result_bytes.extend(entry.encode('latin-1'))
             
-            # Add w+entry[0] to the dictionary.
+            # Add w+entry[0] to the dictionary
             self.dictionary.put(self.dictionary_size, w + entry[0])
             self.dictionary_size += 1
             
             w = entry
-            
-        return result.getvalue()
+        
+        # Decode bytes back to UTF-8 string
+        return result_bytes.decode('utf-8')
 
     def decompress_from_file(self, input_path, output_path):
         compressed_data = []
